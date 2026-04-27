@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>KALKULATOR SHOPEE</title>
+    <style>
+        :root { --shopee: #ee4d2d; --green: #27ae60; --gray: #f8f9fa; --text: #333; --blue: #2980b9; --dark: #555; }
+        body { font-family: 'Segoe UI', sans-serif; background: #e9ecef; padding: 0; margin: 0; color: var(--text); padding-bottom: 80px; }
+        .card { background: white; border-radius: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); max-width: 550px; margin: auto; overflow: hidden; margin-bottom: 15px; }
+        .header { background: #555; color: white; padding: 18px; text-align: center; font-size: 1.1em; font-weight: bold; }
+        .p-20 { padding: 20px; }
+        .section-title { font-size: 11px; font-weight: bold; color: #888; text-transform: uppercase; margin: 20px 0 10px; border-bottom: 1px solid #eee; padding-bottom: 5px; letter-spacing: 1px; }
+        .input-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px; }
+        label { font-size: 10px; font-weight: bold; color: #777; text-transform: uppercase; margin-bottom: 6px; display: block; }
+        .input-group { position: relative; display: flex; width: 100%; }
+        .input-group span { position: absolute; top: 50%; transform: translateY(-50%); font-size: 13px; color: #888; font-weight: bold; }
+        .prefix { left: 12px; }
+        .suffix { right: 12px; }
+        input { width: 100%; padding: 12px; border: 1.5px solid #ddd; border-radius: 12px; box-sizing: border-box; font-size: 14px; outline: none; transition: 0.3s; color: #333; }
+        input.has-prefix { padding-left: 35px; }
+        input.has-suffix { padding-right: 25px; }
+        input:focus { border-color: var(--shopee); background: #fffcfb; }
+        .btn-hitung { width: 100%; padding: 16px; background: var(--shopee); color: white; border: none; border-radius: 15px; font-size: 15px; font-weight: bold; cursor: pointer; margin-top: 10px; }
+        .res-container { background: #fff; border-radius: 15px; padding: 18px; border: 1px solid #eee; margin-top: 20px; }
+        .title-rincian { font-size: 13px; font-weight: bold; color: var(--shopee); margin: 15px 0 10px; text-transform: uppercase; }
+        .row { display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 14px; color: #444; }
+        .fee { color: #d63031; font-weight: 500; }
+        .plus { color: var(--green); font-weight: bold; }
+        .summary-box { background: #e8f5e9; border-radius: 15px; padding: 20px; text-align: center; margin-top: 20px; border: 1px solid #c8e6c9; }
+        .price-box { background: #fff3e0; border-color: #ffe0b2; }
+        .net-val { font-size: 30px; font-weight: bold; color: var(--green); margin: 5px 0; }
+        hr { border: 0; border-top: 1px dashed #ddd; margin: 12px 0; }
+        .bep-badge { background: white; border: 2px solid #ee4d2d; border-radius: 12px; padding: 10px; margin-top: 10px; }
+        .bep-val { font-size: 24px; font-weight: 900; color: #2d3436; }
+        
+        .kontak-ringkasan { background: #f0f2f5; border-radius: 12px; padding: 15px; margin-bottom: 15px; border-left: 5px solid var(--shopee); }
+        .ringkasan-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+        .ringkasan-row:last-child { margin-bottom: 0; padding-top: 8px; border-top: 1px dashed #ccc; }
+        .ringkasan-row span { font-size: 11px; font-weight: bold; color: #555; }
+        .ringkasan-row b { font-size: 15px; color: var(--shopee); }
+
+        /* Style tambahan untuk kotak HPP baru */
+        .kontak-hpp { background: #e3fefd; border-radius: 12px; padding: 15px; margin-bottom: 15px; border-left: 5px solid var(--blue); }
+        .kontak-hpp b { color: var(--blue); }
+        .kontak-hpp .ringkasan-row:last-child { border-top: none !important; padding-top: 0; }
+    </style>
+</head>
+<body>
+
+<div class="card" style="margin: 15px; border-radius: 15px;">
+    <div class="header" style="background: Blue; color: White; border-bottom: 1px solid #eee;">
+        Kalkulator Shopee By JANSTORE22
+    </div>
+</div>
+
+<div id="page-hpp">
+    <div class="card">
+        <div class="header">1. DATA MODAL AWAL & PACKING</div>
+        <div class="p-20">
+            <div class="input-grid">
+                <div>
+                    <label>Modal Awal {GROSIR/ECER}</label>
+                    <div class="input-group"><span class="prefix">Rp</span><input type="text" id="modal_awal" class="has-prefix rupiah" placeholder="0"></div>
+                </div>
+                <div><label>QTY Barang</label><input type="number" id="qty" value="1"></div>
+            </div>
+            <div class="input-grid">
+                <div>
+                    <label>Biaya Packing</label>
+                    <div class="input-group"><span class="prefix">Rp</span><input type="text" id="packing" class="has-prefix rupiah" placeholder="0"></div>
+                </div>
+                <div>
+                    <label>Target Profit (%)</label>
+                    <div class="input-group"><input type="number" id="target_profit_pct" placeholder="0"><span class="suffix">%</span></div>
+                </div>
+            </div>
+            <button class="btn-hitung" onclick="hitungDasar()">HITUNG HASIL JADI</button>
+            <div id="result-hpp" style="display:none;">
+                <div class="res-container">
+                    <div class="title-rincian" style="margin-top:0">1. RINCIAN PERKIRAAN HPP</div>
+                    <div class="row"><span>°1. Modal Barang (Satuan):</span> <b id="res_modal_unit">Rp 0</b></div>
+                    <div class="row"><span>°2. Biaya Packing:</span> <b id="res_packing_unit">Rp 0</b></div>
+                    <div class="row"><span>°3. Target Profit:</span> <b id="res_profit_unit" class="plus">Rp 0</b></div>
+                    <hr>
+                    <div class="summary-box" style="background: #e3f2fd; border-color: #bbdefb; padding: 20px;">
+                        <label style="color:var(--blue)">TOTAL HPP AWAL</label>
+                        <div class="net-val" style="color:var(--blue)" id="out_hasil_jadi_total">Rp 0</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="page-market">
+    <div class="card">
+        <div class="header">2. KALKULATOR HARGA JUAL & ROAS</div>
+        <div class="p-20">
+            <div class="input-grid">
+                <div>
+                    <label>HPP DASAR {INPUT MANUAL/OTOMATIS DARI HPP AWAL}</label>
+                    <div class="input-group"><span class="prefix">Rp</span><input type="text" id="modal_market" class="has-prefix rupiah" placeholder="0" oninput="updateMarkupNominal()"></div>
+                </div>
+                <div>
+                    <label>Biaya Proses Pesanan {TETAP / WAJIB}</label>
+                    <div class="input-group"><span class="prefix">Rp</span><input type="text" value="1.250" readonly class="has-prefix" style="background:#f8f9fa"></div>
+                </div>
+            </div>
+
+            <div class="input-grid">
+                <div>
+                    <label>MARKUP HPP (%)</label>
+                    <input type="number" id="markup_pct" placeholder="0" oninput="updateMarkupNominal()">
+                </div>
+                <div>
+                    <label>NOMINAL MARKUP</label>
+                    <div class="input-group"><span class="prefix">Rp</span><input type="text" id="markup_nom" class="has-prefix" readonly style="background:#f8f9fa" placeholder="0"></div>
+                </div>
+            </div>
+            <div class="kontak-hpp">
+            <div class="ringkasan-row">
+                <span>TOTAL KESELURUHAN HPP :</span>
+                <b id="display_total_hpp_final">Rp 0</b>
+            </div>
+        </div>
+            <div class="section-title">Komisi Marketplace (%)</div>
+            <div class="input-grid">
+                <div><label>BIAYA ADMINISTRASI {MAKS 11.7%}</label><input type="number" id="p_admin" class="pct-input" placeholder="0" oninput="limitInput(this, 11.7); hitungTotalPersen()"></div>
+                <div><label>GRATIS ONGKIR XTRA {MAKS 5.5%}</label><input type="number" id="p_ongkir_xtra" class="pct-input" placeholder="0" oninput="limitInput(this, 5.5); hitungTotalPersen()"></div>
+            </div>
+            <div class="input-grid">
+                <div><label>CASHBACK BONUS XTRA {MAKS 6.5%}</label><input type="number" id="p_cashback_xtra" class="pct-input" placeholder="0" oninput="limitInput(this, 6.5); hitungTotalPersen()"></div>
+                <div><label>BIAYA SPAYLATER {Maks 4%}</label><input type="number" id="p_spaylater" class="pct-input" placeholder="0" oninput="limitInput(this, 4); hitungTotalPersen()"></div>
+            </div>
+            <div class="input-grid">
+                <div><label>BIAYA PRE-ORDER {MAKS 3%}</label><input type="number" id="p_preorder" class="pct-input" placeholder="0" oninput="limitInput(this, 3); hitungTotalPersen()"></div>
+                <div><label>LAYANAN MALL {MAKS 2%}</label><input type="number" id="p_mall" class="pct-input" placeholder="0" oninput="limitInput(this, 2); hitungTotalPersen()"></div>
+                <div><label>BIAYA PREMI / PAJAK {MAKS 0.5%}</label><input type="number" id=p_premi class="pct-input" placeholder="0" oninput="l"imitInput(this, 0.5); hitungTotalPersen()""></div>
+                <div><label>Target ROAS Iklan</label><input type="number" id="roas_market" placeholder="Misal: 5.0" step="0.1" style="border: 1.5px solid var(--shopee);"></div>
+            </div>
+
+            <button class="btn-hitung" onclick="hitungMarketplace()">HITUNG SEMUA DATA</button>
+
+            <div id="area-hasil" style="display:none;">
+                <div class="res-container" style="background: #fdf2f2; border: 1px solid #fab1a0; margin-bottom: 15px;">
+                    <div class="title-rincian" style="margin-top:0">Strategi Harga Coret</div>
+                    <div class="input-grid">
+                        <div>
+                            <label>PERSEN DISKON</label>
+                            <div class="input-group"><input type="number" id="input_p_coret" placeholder="0" oninput="updateHargaCoret()"><span class="suffix">%</span></div>
+                        </div>
+                        <div>
+                            <label>NOMINAL DISKON</label>
+                            <div class="input-group"><span class="prefix">Rp</span><input type="text" id="out_nom_coret" class="has-prefix" readonly style="background:#f8f9fa" placeholder="-"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="summary-box price-box" style="border: 2px solid #ee4d2d; margin-bottom: 20px;">
+                    <label>REKOMENDASI HARGA JUAL {ATAU JIKA MENGGUNAKAN HARGA CORET}</label>
+                    <div class="net-val" style="color: #ee4d2d; margin-bottom: 5px;" id="tampilHargaCoret">Rp 0</div>
+                    <div class="bep-badge">
+                        <span style="font-size: 10px; color: #888; text-transform: uppercase; font-weight: bold;">Minimal Roas :</span>
+                        <div class="bep-val" id="out_target_roas_val" style="color: #ee4d2d;">0</div>
+                    </div>
+                </div>
+
+                <div class="res-container">
+                    <div class="title-rincian" style="margin-top:0">2. RINCIAN POTONGAN MARKETPLACE</div>
+                    <div class="row"><span>°1. Biaya Administrasi:</span> <span class="fee" id="out_admin">-Rp 0</span></div>
+                    <div class="row"><span>°2. Gratis Ongkir Xtra:</span> <span class="fee" id="out_ongkir_xtra">-Rp 0</span></div>
+                    <div class="row"><span>°3. Cashback Bonus Xtra:</span> <span class="fee" id="out_cashback_xtra">-Rp 0</span></div>
+                    <div class="row"><span>°4. Biaya SPayLater:</span> <span class="fee" id="out_spaylater">-Rp 0</span></div>
+                    <div class="row"><span>°5. Biaya Pre-order:</span> <span class="fee" id="out_preorder">-Rp 0</span></div>
+                    <div class="row"><span>°6. Biaya Layanan Mall:</span> <span class="fee" id="out_mall">-Rp 0</span></div>
+                    <div class="row"><span>°7. Biaya Proses Pesanan:</span> <span class="fee">-Rp 1.250</span></div>
+                    <div class="kontak-ringkasan">
+                    <div class="ringkasan-row">
+                        <span>TOTAL PERSEN KOMISI :</span>
+                        <b id="display_total_persen">0%</b>
+                    </div>
+                    <div class="ringkasan-row">
+                        <span>TOTAL NOMINAL KOMISI :</span>
+                        <b id="display_total_rupiah">Rp 0</b>
+                    </div>
+                    </div>
+                    
+                    <hr>
+                    <div class="row"><span><b>Pendapatan di Aplikasi:</b></span> <b class="plus" id="out_settlement">Rp 0</b></div>
+                    <div class="row"><span>HPP Dasar:</span> <span class="fee" id="out_modal_hpp">-Rp 0</span></div>
+                    <div class="row"><span>Biaya Iklan:</span> <span class="fee" id="out_iklan">-Rp 0</span></div>
+                    <div class="summary-box">
+                        <label>ESTIMASI PROFIT BERSIH {UANG YANG MASUK KE KANTONG}</label>
+                        <div class="net-val" id="out_profit_bersih">Rp 0</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let hargaJualBersihGlobal = 0;
+const f = (n) => "Rp " + Math.round(n).toLocaleString('id-ID');
+const toRp = (n) => new Intl.NumberFormat('id-ID').format(Math.round(n));
+const parseRp = (str) => parseFloat(str.toString().replace(/\D/g, '')) || 0;
+
+function limitInput(el, max) {
+    if (parseFloat(el.value) > max) { el.value = max; }
+}
+
+function hitungTotalPersen() {
+    let total = 0;
+    document.querySelectorAll('.pct-input').forEach(input => {
+        total += parseFloat(input.value) || 0;
+    });
+    document.getElementById('display_total_persen').innerText = total.toFixed(2) + "%";
+}
+
+document.querySelectorAll('.rupiah').forEach(input => {
+    input.addEventListener('keyup', function() {
+        let val = this.value.replace(/\D/g, '');
+        this.value = val === "" ? "" : new Intl.NumberFormat('id-ID').format(val);
+    });
+});
+
+function updateHargaCoret() {
+    const p_input = document.getElementById('input_p_coret').value;
+    const outNominal = document.getElementById('out_nom_coret');
+    if (hargaJualBersihGlobal <= 0 || !p_input || parseFloat(p_input) === 0) {
+        document.getElementById('tampilHargaCoret').innerText = f(hargaJualBersihGlobal);
+        outNominal.value = "-";
+        return;
+    }
+    const p_coret = parseFloat(p_input) / 100;
+    const hargaCoret = Math.round(hargaJualBersihGlobal / (1 - p_coret)); 
+    document.getElementById('tampilHargaCoret').innerText = f(hargaCoret);
+    outNominal.value = toRp(hargaCoret - hargaJualBersihGlobal);
+}
+
+function hitungDasar() {
+    const modalTotal = parseRp(document.getElementById('modal_awal').value);
+    const qty = parseFloat(document.getElementById('qty').value) || 1;
+    const packing = parseRp(document.getElementById('packing').value);
+    const profitPct = parseFloat(document.getElementById('target_profit_pct').value) || 0;
+    if (modalTotal <= 0) return;
+    const modalUnit = modalTotal / qty;
+    const profitUnit = modalUnit * (profitPct / 100);
+    const hasilJadi = modalUnit + packing + profitUnit; 
+    document.getElementById('res_modal_unit').innerText = f(modalUnit);
+    document.getElementById('res_packing_unit').innerText = f(packing);
+    document.getElementById('res_profit_unit').innerText = f(profitUnit);
+    document.getElementById('out_hasil_jadi_total').innerText = f(hasilJadi);
+    document.getElementById('modal_market').value = toRp(hasilJadi);
+    document.getElementById('result-hpp').style.display = 'block';
+    
+}
+
+function updateMarkupNominal() {
+    const modal = parseRp(document.getElementById('modal_market').value);
+    const markupPct = parseFloat(document.getElementById('markup_pct').value) || 0;
+    document.getElementById('markup_nom').value = toRp(Math.round(modal * (markupPct / 100)));
+}
+
+function hitungMarketplace() {
+    // 1. Ambil Data Dasar
+    const modalDasar = parseRp(document.getElementById('modal_market').value);
+    const markupPct = parseFloat(document.getElementById('markup_pct').value) || 0;
+    
+    // Hitung HPP Final (Setelah Markup)
+    const nominalMarkup = modalDasar * (markupPct / 100);
+    const modalFinal = modalDasar + nominalMarkup;
+    
+    // Tampilkan Total Keseluruhan HPP ke elemen yang sudah ada
+    if (document.getElementById('display_total_hpp_final')) {
+        document.getElementById('display_total_hpp_final').innerText = f(modalFinal);
+    }
+
+    // 2. Ambil Semua Persentase Komisi
+    const p_admin = (parseFloat(document.getElementById('p_admin').value) || 0) / 100;
+    const p_ong_xtra = (parseFloat(document.getElementById('p_ongkir_xtra').value) || 0) / 100;
+    const p_cash_xtra = (parseFloat(document.getElementById('p_cashback_xtra').value) || 0) / 100;
+    const p_spay = (parseFloat(document.getElementById('p_spaylater').value) || 0) / 100;
+    const p_pre = (parseFloat(document.getElementById('p_preorder').value) || 0) / 100;
+    const p_mall = (parseFloat(document.getElementById('p_mall').value) || 0) / 100;
+    const p_premi = (parseFloat(document.getElementById('p_premi').value) || 0) / 100;
+    const roasUser = parseFloat(document.getElementById('roas_market').value) || 0;
+
+    // Total Persentase
+    const total_pct = p_admin + p_ong_xtra + p_cash_xtra + p_spay + p_pre + p_mall + p_premi;
+    
+    if (total_pct >= 0.99) { 
+        alert("Potongan terlalu besar!"); 
+        return; 
+    }
+
+    // 3. Rumus Harga Jual Utama
+    hargaJualBersihGlobal = Math.round((modalFinal + 1250) / (1 - total_pct));
+    
+    // 4. Hitung Nominal Rupiah Potongan
+    const r_admin = hargaJualBersihGlobal * p_admin;
+    const r_ong_xtra = Math.min(hargaJualBersihGlobal * p_ong_xtra, 40000); 
+    const r_cash_xtra = Math.min(hargaJualBersihGlobal * p_cash_xtra, 80000);
+    const r_spay = hargaJualBersihGlobal * p_spay;
+    const r_pre = hargaJualBersihGlobal * p_pre;
+    const r_mall = hargaJualBersihGlobal * p_mall;
+    const r_premi = hargaJualBersihGlobal * p_premi;
+    
+    const total_nominal_komisi = r_admin + r_ong_xtra + r_cash_xtra + r_spay + r_pre + r_mall + r_premi + 1250;
+    const settlement = hargaJualBersihGlobal - total_nominal_komisi;
+    
+    // 5. Hitung ROAS BEP & Iklan
+    const marginSblmIklan = settlement - modalDasar; 
+    let roasBEP = marginSblmIklan > 0 ? (hargaJualBersihGlobal / marginSblmIklan).toFixed(1) : "0";
+    
+    const biayaIklan = roasUser > 0 ? hargaJualBersihGlobal / roasUser : 0;
+    const profitBersih = settlement - modalDasar - biayaIklan;
+
+    // 6. Update Tampilan ke UI (Menggunakan ID yang Anda miliki)
+    document.getElementById('area-hasil').style.display = 'block';
+    document.getElementById('out_target_roas_val').innerText = roasBEP;
+    
+    // Rincian Potongan
+    document.getElementById('out_admin').innerText = "- " + f(r_admin);
+    document.getElementById('out_ongkir_xtra').innerText = "- " + f(r_ong_xtra);
+    document.getElementById('out_cashback_xtra').innerText = "- " + f(r_cash_xtra);
+    document.getElementById('out_spaylater').innerText = "- " + f(r_spay);
+    document.getElementById('out_preorder').innerText = "- " + f(r_pre);
+    document.getElementById('out_mall').innerText = "- " + f(r_mall);
+    
+    // Ringkasan Komisi (Menghubungkan ke ID display_total_persen dan display_total_rupiah)
+    document.getElementById('display_total_persen').innerText = (total_pct * 100).toFixed(2) + "%";
+    document.getElementById('display_total_rupiah').innerText = f(total_nominal_komisi);
+    
+    // Bottom Line
+    document.getElementById('out_settlement').innerText = f(settlement);
+    document.getElementById('out_modal_hpp').innerText = "- " + f(modalDasar);
+    document.getElementById('out_iklan').innerText = "- " + f(biayaIklan);
+    document.getElementById('out_profit_bersih').innerText = f(profitBersih);
+    
+    // Panggil Update Harga Coret
+    updateHargaCoret();
+}
+</script>
+</body>
+</html>
